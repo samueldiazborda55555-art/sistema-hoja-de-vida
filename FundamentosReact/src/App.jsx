@@ -15,7 +15,7 @@ import "./App.css";
 function App() {
 
     //estado de autentificar el usuario
-    const [usuario setusuario] =useState(() =>{ 
+    const [usuario, setusuario] =useState(() =>{ 
 
         const guaradado = localStorage.getItem(usuario);
 
