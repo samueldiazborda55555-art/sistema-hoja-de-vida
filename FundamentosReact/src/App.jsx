@@ -1,45 +1,30 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-// Rutas corregidas apuntando a la carpeta assets
-import Header from "./assets/components/Header";
-import FormacionAcademica from "./assets/components/FormularioAcademico";
-import FormularioDatos from "./assets/components/FormularioDatos";
-import ExperienciaLaboral from "./assets/components/FormularioExperiencia";
-import VistaPrevia from "./assets/components/VistaPrevia";
-import Footer from "./assets/components/Footer";
-import Login from "./components/login";
-import { cerrarSesion } from "./services/api";
-
-import "./App.css";
+import Header from './assets/components/Header';
+import FormularioDatos from './assets/components/FormularioDatos';
+import FormacionAcademica from './assets/components/FormularioAcademico';
+import ExperienciaLaboral from './assets/components/FormularioExperiencia';
+import VistaPrevia from './assets/components/VistaPrevia';
+import Footer from './assets/components/Footer';
+import Login from './assets/components/login.jsx';
+import { cerrarSesion } from "../services/api.js";
+import './App.css';
 
 function App() {
-
-    //estado de autentificar el usuario
-    const [usuario, setusuario] =useState(() =>{ 
-
-        const guaradado = localStorage.getItem(usuario);
-
-        return  guardado ? JSON.parse(guardado): null;
-
+    // Estado de autenticación del usuario
+    const [usuario, setusuario] = useState(() => {
+        const guardado = localStorage.getItem("usuario");
+        return guardado ? JSON.parse(guardado) : null;
     });
 
-    const salir = () =>{
-    cerrarSesion()
-    setusuario(null);
-    setPaso(1);
-
-    }
-    
-
-
-
-
-    
-
-
-
-
+    // Paso actual del formulario
     const [paso, setPaso] = useState(1);
+
+    const salir = () => {
+        cerrarSesion();
+        setusuario(null);
+        setPaso(1);
+    };
 
     // Datos compartidos
     const [persona, setPersona] = useState({
@@ -83,15 +68,12 @@ function App() {
                 "http://127.0.0.1:5000/api/registrohv",
                 {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(datosapi),
                 }
             );
 
             const resultado = await respuesta.json();
-
             console.log("Respuesta realizada:", resultado);
 
             if (!respuesta.ok) {
@@ -120,15 +102,12 @@ function App() {
                 `http://127.0.0.1:5000/api/hojas-vida/${idHojaVida}/estudios`,
                 {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(datosapi),
                 }
             );
 
             const resultado = await respuesta.json();
-
             console.log("Estudio registrado:", resultado);
 
             if (!respuesta.ok) {
@@ -151,17 +130,12 @@ function App() {
                     `http://127.0.0.1:5000/api/hojas-vida/${idHojaVida}/cursos`,
                     {
                         method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({
-                            nombre: curso,
-                        }),
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ nombre: curso }),
                     }
                 );
 
                 const resultado = await respuesta.json();
-
                 console.log("Curso registrado:", resultado);
 
                 if (!respuesta.ok) {
@@ -189,15 +163,12 @@ function App() {
                 `http://127.0.0.1:5000/api/hojas-vida/${idHojaVida}/experiencias`,
                 {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(datosapi),
                 }
             );
 
             const resultado = await respuesta.json();
-
             console.log("Experiencia registrada:", resultado);
 
             if (!respuesta.ok) {
@@ -220,17 +191,12 @@ function App() {
                     `http://127.0.0.1:5000/api/experiencias/${idExperiencia}/habilidades`,
                     {
                         method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({
-                            nombre: habilidad,
-                        }),
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ nombre: habilidad }),
                     }
                 );
 
                 const resultado = await respuesta.json();
-
                 console.log("Habilidad registrada:", resultado);
 
                 if (!respuesta.ok) {
@@ -251,7 +217,6 @@ function App() {
         }
 
         await guardarformacion(idHojaVida);
-
         await guardarCursos(idHojaVida);
 
         for (const experiencia of persona.experiencias) {
@@ -273,47 +238,61 @@ function App() {
 
     return (
         <div className="contenedor">
-            <Header />
+            {!usuario ? (
+                <Login onlogin={setusuario} />
+            ) : usuario.rol === "aprendiz" ? (
+                <>
+                    <Header />
+                    <h3>Bienvenido, {usuario.nombre}</h3>
 
-            {/* PASO 1 */}
-            {paso === 1 && (
-                <FormularioDatos
-                    persona={persona}
-                    setPersona={setPersona}
-                    siguiente={() => setPaso(2)}
-                />
+                    <button onClick={salir}>Cerrar sesión</button>
+
+                    {/* PASO 1 */}
+                    {paso === 1 && (
+                        <FormularioDatos
+                            persona={persona}
+                            setPersona={setPersona}
+                            siguiente={() => setPaso(2)}
+                        />
+                    )}
+
+                    {/* PASO 2 */}
+                    {paso === 2 && (
+                        <FormacionAcademica
+                            persona={persona}
+                            setPersona={setPersona}
+                            anterior={() => setPaso(1)}
+                            siguiente={() => setPaso(3)}
+                        />
+                    )}
+
+                    {/* PASO 3 */}
+                    {paso === 3 && (
+                        <ExperienciaLaboral
+                            persona={persona}
+                            setPersona={setPersona}
+                            anterior={() => setPaso(2)}
+                            siguiente={() => setPaso(4)}
+                        />
+                    )}
+
+                    {/* PASO 4 */}
+                    {paso === 4 && (
+                        <VistaPrevia
+                            persona={persona}
+                            anterior={() => setPaso(3)}
+                            guardarHojavida={guardarTodo}
+                        />
+                    )}
+
+                    <Footer />
+                </>
+            ) : (
+                <div>
+                    <h3>Rol no autorizado o panel diferente</h3>
+                    <button onClick={salir}>Cerrar sesión</button>
+                </div>
             )}
-
-            {/* PASO 2 */}
-            {paso === 2 && (
-                <FormacionAcademica
-                    persona={persona}
-                    setPersona={setPersona}
-                    anterior={() => setPaso(1)}
-                    siguiente={() => setPaso(3)}
-                />
-            )}
-
-            {/* PASO 3 */}
-            {paso === 3 && (
-                <ExperienciaLaboral
-                    persona={persona}
-                    setPersona={setPersona}
-                    anterior={() => setPaso(2)}
-                    siguiente={() => setPaso(4)}
-                />
-            )}
-
-            {/* PASO 4 (Vista Previa y Guardar Todo) */}
-            {paso === 4 && (
-                <VistaPrevia
-                    persona={persona}
-                    anterior={() => setPaso(3)}
-                    guardar={guardarTodo}
-                />
-            )}
-
-            <Footer />
         </div>
     );
 }

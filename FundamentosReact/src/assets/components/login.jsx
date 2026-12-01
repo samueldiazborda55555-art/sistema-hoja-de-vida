@@ -1,66 +1,68 @@
 import { useState } from "react";
-import { iniciarSesion } from "../../services/api";
-
+import { iniciarSesion } from "../../../services/api.js";
 function NavigatorLogin({ onlogin }) {
-    //estado del formulario
+    // Estado del formulario
     const [correo, setcorreo] = useState("");
     const [password, setpassword] = useState("");
-    //estado para controlar los procesos 
 
+    // Estado para controlar los procesos
     const [error, setError] = useState("");
     const [cargando, setCargando] = useState(false);
 
-    //funcion para iniciar sesion 
-
+    // Función para iniciar sesión
     const manejarLogin = async (e) => {
-        //evitar el formulario recargue la pagina
+        // Evita que el formulario recargue la página
         e.preventDefault();
-        setError("")
-        setCargando(true)
+        setError("");
+        setCargando(true);
 
         try {
-            //enviar los datos a flask
+            // Enviar los datos a Flask
             const respuesta = await iniciarSesion({
-                corero: correo.trim().toLowerCase(),
-                password: password
+                correo: correo.trim().toLowerCase(),
+                password: password,
             });
             onlogin(respuesta.usuario);
-
         } catch (error) {
             setError(error.message);
-
         } finally {
             setCargando(false);
-
         }
     };
 
-    return(
-        <div class="login-container">
+    return (
+        <div className="login-container">
             <h2>Inicio de sesión</h2>
+
+            {error && <p className="error">{error}</p>}
 
             <form onSubmit={manejarLogin}>
                 <div className="form-group">
-                <label>Correo electronico</label>
-                <input type="email" value="correo" onChange={(e)=>
-                                                            setcorreo(e.target.value)
-                                                            } required />
+                    <label>Correo electrónico</label>
+                    <input
+                        type="email"
+                        value={correo}
+                        onChange={(e) => setcorreo(e.target.value)}
+                        required
+                    />
                 </div>
+
                 <div className="form-group">
-                <label>Contraseña</label>
-                <input type="password" value="password" onChange={(e)=>
-                                                                setpassword(e.target.value)
-                                                                } required />
+                    <label>Contraseña</label>
+                    <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setpassword(e.target.value)}
+                        required
+                    />
                 </div>
 
-                <button type="submit" disabled={cargando} > 
-                    {cargando
-                        ? "validando..."
-                        : "Ingresar"}</button>
-
+                <button type="submit" disabled={cargando}>
+                    {cargando ? "Validando..." : "Ingresar"}
+                </button>
             </form>
         </div>
     );
-
 }
-export default login
+
+export default NavigatorLogin;
